@@ -1,6 +1,6 @@
 # ship-feature
 
-[![test](https://github.com/karthikeyanVK/ship-feature-test/actions/workflows/test.yml/badge.svg)](https://github.com/karthikeyanVK/ship-feature-test/actions/workflows/test.yml)
+[![test](https://github.com/karthikeyanVK/ship-feature/actions/workflows/test.yml/badge.svg)](https://github.com/karthikeyanVK/ship-feature/actions/workflows/test.yml)
 
 A [Claude Code](https://claude.com/claude-code) skill that takes a feature from a requirement to an open GitHub Pull Request you can review:
 
@@ -20,7 +20,7 @@ Other options: `--dir <path>`, `--force` (replace a modified copy; the old one i
 Straight from GitHub (no npm needed):
 
 ```bash
-npx github:karthikeyanVK/ship-feature-test
+npx github:karthikeyanVK/ship-feature
 ```
 
 Or install by hand: copy `skills/ship-feature/` from this repo into `~/.claude/skills/`.

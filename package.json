@@ -1,14 +1,14 @@
 {
   "name": "ship-feature",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Claude Code skill: take a feature from requirement to a reviewable GitHub Pull Request (issue, branch, implement, validate, commit, push, PR).",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/karthikeyanVK/ship-feature-test.git"
+    "url": "git+https://github.com/karthikeyanVK/ship-feature.git"
   },
-  "homepage": "https://github.com/karthikeyanVK/ship-feature-test#readme",
+  "homepage": "https://github.com/karthikeyanVK/ship-feature#readme",
   "bugs": {
-    "url": "https://github.com/karthikeyanVK/ship-feature-test/issues"
+    "url": "https://github.com/karthikeyanVK/ship-feature/issues"
   },
   "author": "karthikeyanVK",
   "bin": {
