@@ -1,5 +1,7 @@
 # ship-feature
 
+[![test](https://github.com/karthikeyanVK/ship-feature-test/actions/workflows/test.yml/badge.svg)](https://github.com/karthikeyanVK/ship-feature-test/actions/workflows/test.yml)
+
 A [Claude Code](https://claude.com/claude-code) skill that takes a feature from a requirement to an open GitHub Pull Request you can review:
 
 **preflight → issue → branch → implement → validate → commit → push → PR**
@@ -14,6 +16,12 @@ npx ship-feature --project  # for one repo:  ./.claude/skills/ship-feature (comm
 ```
 
 Other options: `--dir <path>`, `--force` (replace a modified copy; the old one is backed up), `--uninstall`, `--help`.
+
+Straight from GitHub (no npm needed):
+
+```bash
+npx github:karthikeyanVK/ship-feature-test
+```
 
 Or install by hand: copy `skills/ship-feature/` from this repo into `~/.claude/skills/`.
 
@@ -35,6 +43,8 @@ In Claude Code, inside your repo:
 ```
 
 Claude also uses the skill on its own when you ask it to implement a feature or an issue and open a PR.
+
+Works in Claude Code cloud sessions too: when `gh`'s GraphQL commands are blocked, the skill falls back to the REST API.
 
 To skip the approval stops, say so up front, e.g. "…go ahead without asking".
 
