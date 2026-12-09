@@ -1,0 +1,49 @@
+name: publish
+
+# Stages a release on npm. A maintainer then approves it on npmjs.com with 2FA,
+# which makes it installable. The NPM_TOKEN secret is a granular access token with
+# "Read and write (stage only)", so this workflow can never publish on its own.
+#
+# Run it by pushing a tag that matches package.json (e.g. v1.2.0), or from the
+# Actions tab with "Run workflow".
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # provenance / trusted publishing
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+
+      # staged publishing needs npm >= 11.15
+      - run: npm install -g npm@latest && npm --version
+
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          pkg="v$(node -p "require('./package.json').version")"
+          [ "$pkg" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != package.json $pkg"; exit 1; }
+
+      - run: npm test
+
+      - name: Stage release on npm
+        run: npm stage publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Next step
+        run: |
+          echo "Staged ship-feature@$(node -p "require('./package.json').version")."
+          echo "Approve it on npmjs.com (2FA) to make it installable with: npx ship-feature"

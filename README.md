@@ -64,3 +64,10 @@ To skip the approval stops, say so up front, e.g. "…go ahead without asking".
 ## License
 
 MIT
+
+## Releasing (maintainers)
+
+1. Bump `version` in `package.json` and push.
+2. Push a matching tag: `git tag v1.2.0 && git push origin v1.2.0`.
+3. The **publish** workflow tests and *stages* the release on npm (the `NPM_TOKEN` secret is a stage-only granular token).
+4. Approve the staged version on npmjs.com with 2FA. It's then live for `npx ship-feature`.
