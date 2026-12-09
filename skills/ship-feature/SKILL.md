@@ -99,7 +99,7 @@ Don't add frameworks or dependencies unless you have a reason you can state in t
 
 There are three paths:
 
-- **The user gave an issue number or URL.** Run `gh issue view <n> --json number,title,body,state,url`. Check that it belongs to this repo. If it's closed, ask before continuing. Use its acceptance criteria. Don't edit the issue.
+- **The user gave an issue number or URL.** Run `gh issue view <n> --json number,title,body,state,url`. Check that it belongs to this repo: for a URL, compare its `owner/repo` with `nameWithOwner`, ignoring case. If they differ, stop and ask the user, because a PR here can't close an issue in another repo. If it's closed, ask before continuing. Use its acceptance criteria. Don't edit the issue.
 - **The user said "no issue".** Skip this stage. The branch and PR then have no issue reference.
 - **Neither of the above.** Search for duplicates first, with the feature's keywords, e.g. `gh issue list --state open --search "dashboard customer" --limit 20`. If a likely match turns up, show its number and title and ask whether to use it. Similar titles don't always mean the same requirement.
 
@@ -165,7 +165,9 @@ Before you edit, read the related components, services, API contracts and tests,
 - Update docs when the behaviour users see, or a config option, changes.
 - If a breaking change looks necessary, stop and discuss it with the user first.
 
-At the end, check every acceptance criterion. If one can't be met, say which one and why, and don't call the feature complete.
+**Bug fixes:** reproduce the bug first. Write a regression test, check that it fails, then fix the bug and watch the test pass. Use a `fix:` commit. In the PR, say that the test failed before the fix: that is the evidence the fix works.
+
+At the end, check every acceptance criterion. If one can't be met, for example because it needs a decision only the user can make (a vendor, an API key, a product trade-off), build what you can behind a clean seam. Don't claim the feature is complete. In stage 8, open a draft PR that lists the decisions needed.
 
 ## 6. Validate
 
@@ -178,6 +180,8 @@ When something fails:
 3. Never weaken, skip or delete tests just to get a pass.
 4. A failure that was already there before your change: note it with evidence, and keep going.
 5. If the working tree had the user's own uncommitted changes, the checks ran against them as well, so their edits can break your tests or hide a failure of your own. If a failure traces to their files, say so rather than "fixing" their work. In the PR's Testing section, note that the results came from a tree that wasn't clean.
+
+Check what each command actually covers. A lint script that targets one file, or a test glob that misses your new folder, can pass without looking at your change. If so, run the tool on your files directly and report the gap rather than a plain "lint passed".
 
 If validation that matters still fails, or the repo has no tests to run, say so plainly. Offer a **draft** PR (`gh pr create --draft`) that records what is unverified, instead of a ready-for-review PR.
 
@@ -212,6 +216,10 @@ If the push is rejected (permissions, protected branch, hooks, network), diagnos
 First check for a PR that already exists: `gh pr list --head "$BRANCH" --state open`. If one is there, show it and check its base branch. Then push to it instead of opening a duplicate.
 
 The base branch is the detected default branch, unless the user names a different one. In that case, check that it exists and confirm it with the user. Note that `Closes #123` only closes the issue automatically when the PR merges into the default branch. If the base is a different branch, mention this.
+
+- **Stacked PR** (base is another PR's branch): use `Refs #n` and say the issue has to be closed by hand. State the merge order. Mention that GitHub retargets the PR to the default branch only if the parent's branch is deleted when it merges.
+- **Partly done** (an acceptance criterion isn't met): open a draft. Copy the issue's criteria in as a checklist with honest ticks, list the decisions needed, and use `Refs #n` rather than `Closes`, so the issue stays open.
+- **Overlap with other open PRs:** if other open PRs touch the same files, check before you tell reviewers they'll conflict. For each one, `git merge-tree --write-tree HEAD "$REMOTE/<their-branch>"` exits non-zero on a conflict and lists the files, without touching your working tree. It needs git 2.38 or later; on older git, do a trial merge on a scratch branch instead. Report only what that shows.
 
 Write the PR body like this:
 
