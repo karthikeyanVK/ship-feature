@@ -89,7 +89,7 @@ test('unknown options fail with a helpful message', () => {
 
 test('skill frontmatter has name and description', () => {
   const text = fs.readFileSync(SKILL_SRC, 'utf8');
-  const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
+  const fm = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n/);
   assert.ok(fm, 'frontmatter block present');
   assert.match(fm[1], /^name: ship-feature$/m);
   assert.match(fm[1], /^description: .{50,}/m);
