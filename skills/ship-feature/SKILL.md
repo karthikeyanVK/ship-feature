@@ -46,6 +46,8 @@ git status --short
 git branch --show-current
 ```
 
+In some environments (Claude Code on the web, CI runners, proxies), `gh auth status` reports a failure while `gh api user` works, and GraphQL is blocked. When `gh repo view` errors, run `gh api user --jq .login`. If that succeeds, you're authenticated: carry on, using the REST commands under "When gh's GraphQL commands are blocked" at the end of this file.
+
 How to handle each failure:
 
 - **No git, or not a repository.** Stop and explain how to install git or open the right folder. Don't run `git init`. A new repository is almost never what the user meant.
@@ -150,6 +152,8 @@ git branch --show-current   # must equal $BRANCH
 ```
 
 Always branch from the remote default branch, never from whatever happens to be checked out locally. Otherwise unrelated commits can slip into the PR.
+
+A branch made this way doesn't contain other open, unmerged PRs. If the feature builds on one of those, implement it against the code as it actually stands on the default branch. If it truly depends on the other PR, ask the user whether to wait for that merge or to stack this branch on top of it.
 
 ## 5. Implement
 
@@ -262,3 +266,19 @@ If the workflow stopped early, list the stages that finished, the stage that fai
 ## Resuming
 
 If you're picking the workflow up after an interruption, look at the current state before doing anything. Check the current branch, `git log $REMOTE/$DEFAULT_BRANCH..HEAD`, `gh pr list --head <branch>` and any issue that was mentioned. Continue from the first stage that isn't done, and don't repeat stages blindly. This is how you avoid duplicate issues, branches and PRs.
+
+## When gh's GraphQL commands are blocked
+
+`gh repo view`, `gh issue list/view/create` and `gh pr list/create/view` use GitHub's GraphQL API. If they fail with a GraphQL or 403 error but `gh api user` works, use these REST equivalents (`R=owner/repo`):
+
+| Step | REST command |
+|---|---|
+| Repo info | `gh api repos/$R --jq '{full_name, html_url, default_branch, push: .permissions.push}'` |
+| Find duplicate issues | `gh api "search/issues?q=repo:$R+is:issue+is:open+<keywords>" --jq '.items[] \| "#\(.number) \(.title)"'` (keep `is:issue`, because search returns PRs too) |
+| Read an issue | `gh api repos/$R/issues/<n> --jq '{number, title, state, body}'` |
+| Create an issue | `gh api repos/$R/issues -f title="..." -F body=@"$body" --jq '.number, .html_url'` |
+| Existing PR for branch | `gh api "repos/$R/pulls?head=<owner>:$BRANCH&state=open" --jq '.[] \| {number, html_url, base: .base.ref}'` |
+| Create a PR | `gh api repos/$R/pulls -f title="..." -f head="$BRANCH" -f base="$DEFAULT_BRANCH" -F body=@"$body"` (add `-F draft=true` for a draft) |
+| Verify a PR | `gh api repos/$R/pulls/<n> --jq '{state, draft, head: .head.ref, base: .base.ref, html_url}'` |
+
+`-F body=@file` reads the body from a file. A newly created issue can take a few seconds to show up in search.
