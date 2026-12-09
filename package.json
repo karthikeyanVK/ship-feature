@@ -1,0 +1,39 @@
+{
+  "name": "ship-feature",
+  "version": "1.0.0",
+  "description": "Claude Code skill: take a feature from requirement to a reviewable GitHub Pull Request (issue, branch, implement, validate, commit, push, PR).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karthikeyanVK/ship-feature-test.git"
+  },
+  "homepage": "https://github.com/karthikeyanVK/ship-feature-test#readme",
+  "bugs": {
+    "url": "https://github.com/karthikeyanVK/ship-feature-test/issues"
+  },
+  "author": "karthikeyanVK",
+  "bin": {
+    "ship-feature": "bin/install.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "skill",
+    "agent-skill",
+    "github",
+    "pull-request",
+    "gh"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
